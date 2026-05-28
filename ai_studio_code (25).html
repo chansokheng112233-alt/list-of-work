@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager Pro - កម្មវិធីគ្រប់គ្រងកិច្ចការ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --edit: #9b59b6;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h2 { text-align: center; color: #333; margin-bottom: 25px; }
+
+        /* Dashboard Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-box {
+            padding: 15px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            text-align: center;
+            border-bottom: 4px solid #ddd;
+        }
+        .stat-box span { display: block; font-size: 20px; font-weight: bold; color: var(--primary); }
+
+        /* Form Style */
+        .form-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .row { display: flex; gap: 10px; }
+        .row div { flex: 1; display: flex; flex-direction: column; }
+        label { font-size: 13px; margin-bottom: 5px; color: #666; }
+        
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        #btn-save {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        #btn-save.edit-mode { background-color: var(--edit); }
+
+        /* Task List */
+        .task-list { list-style: none; padding: 0; }
+        .task-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 6px solid #ddd;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .p-High { border-left-color: var(--danger); }
+        .p-Medium { border-left-color: var(--warning); }
+        .p-Low { border-left-color: var(--success); }
+        
+        .completed { opacity: 0.6; background: #fdfdfd; }
+        .completed .task-title { text-decoration: line-through; color: #888; }
+
+        .task-info h4 { margin: 0 0 5px 0; font-size: 17px; }
+        .task-date-info { font-size: 12px; color: #777; }
+        
+        .actions { display: flex; gap: 5px; }
+        .btn-action {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+        }
+        .btn-done { background: var(--success); }
+        .btn-edit { background: var(--edit); }
+        .btn-delete { background: var(--danger); }
+
+        .badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-left: 5px;
+            color: white;
+        }
+        .bg-urgent { background: var(--danger); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 Task Manager Pro</h2>
+
+    <!-- Stats Dashboard -->
+    <div class="stats">
+        <div class="stat-box">សរុប<span id="total-count">0</span></div>
+        <div class="stat-box">រួចរាល់<span id="done-count">0</span></div>
+        <div class="stat-box">នៅសល់<span id="pending-count">0</span></div>
+    </div>
+
+    <!-- Task Form -->
+    <div class="form-container">
+        <input type="hidden" id="edit-id"> <!-- កន្លែងទុក ID ពេល Edit -->
+        <div class="input-group">
+            <div>
+                <label>ឈ្មោះកិច្ចការ</label>
+                <input type="text" id="task-title" placeholder="បញ្ចូលឈ្មោះកិច្ចការ...">
+            </div>
+            
+            <div class="row">
+                <div>
+                    <label>ថ្ងៃចាប់ផ្ដើម</label>
+                    <input type="date" id="start-date">
+                </div>
+                <div>
+                    <label>ថ្ងៃផុតកំណត់</label>
+                    <input type="date" id="due-date">
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>អាទិភាព</label>
+                    <select id="task-priority">
+                        <option value="Low">ទាប (Low)</option>
+                        <option value="Medium" selected>មធ្យម (Medium)</option>
+                        <option value="High">ខ្ពស់ (High)</option>
+                    </select>
+                </div>
+                <div style="flex: 0.5; justify-content: flex-end;">
+                    <button id="btn-save" onclick="handleSave()">+ បន្ថែមថ្មី</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter/Search can be added here -->
+
+    <!-- Task List -->
+    <ul id="task-list" class="task-list"></ul>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem('proTasks')) || [];
+    let isEditing = false;
+
+    function saveToLocal() {
+        localStorage.setItem('proTasks', JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    function handleSave() {
+        const title = document.getElementById('task-title').value;
+        const startDate = document.getElementById('start-date').value;
+        const dueDate = document.getElementById('due-date').value;
+        const priority = document.getElementById('task-priority').value;
+        const editId = document.getElementById('edit-id').value;
+
+        if (!title || !startDate || !dueDate) {
+            alert("សូមបំពេញព័ត៌មានឱ្យបានគ្រប់គ្រាន់!");
+            return;
+        }
+
+        if (isEditing) {
+            // Logic កែសម្រួល (Update)
+            tasks = tasks.map(t => t.id == editId ? {
+                ...t, title, startDate, dueDate, priority
+            } : t);
+            resetForm();
+        } else {
+            // Logic បន្ថែមថ្មី (Create)
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                startDate: startDate,
+                dueDate: dueDate,
+                priority: priority,
+                completed: false
+            };
+            tasks.push(newTask);
+        }
+
+        saveToLocal();
+        resetForm();
+    }
+
+    function editTask(id) {
+        const task = tasks.find(t => t.id === id);
+        if (task) {
+            document.getElementById('edit-id').value = task.id;
+            document.getElementById('task-title').value = task.title;
+            document.getElementById('start-date').value = task.startDate;
+            document.getElementById('due-date').value = task.dueDate;
+            document.getElementById('task-priority').value = task.priority;
+
+            isEditing = true;
+            const btn = document.getElementById('btn-save');
+            btn.innerText = "ធ្វើបច្ចុប្បន្នភាព";
+            btn.classList.add('edit-mode');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('task-title').value = '';
+        document.getElementById('start-date').value = '';
+        document.getElementById('due-date').value = '';
+        document.getElementById('task-priority').value = 'Medium';
+        
+        isEditing = false;
+        const btn = document.getElementById('btn-save');
+        btn.innerText = "+ បន្ថែមថ្មី";
+        btn.classList.remove('edit-mode');
+    }
+
+    function toggleTask(id) {
+        tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+        saveToLocal();
+    }
+
+    function deleteTask(id) {
+        if (confirm('តើអ្នកចង់លុបកិច្ចការនេះមែនទេ?')) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveToLocal();
+        }
+    }
+
+    function renderTasks() {
+        const listElement = document.getElementById('task-list');
+        listElement.innerHTML = '';
+
+        // តម្រៀបតាមថ្ងៃផុតកំណត់ (ជិតដល់មុន នៅលើ)
+        tasks.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+        tasks.forEach(task => {
+            const isOverdue = new Date(task.dueDate) < new Date().setHours(0,0,0,0) && !task.completed;
+            const li = document.createElement('li');
+            li.className = `task-item p-${task.priority} ${task.completed ? 'completed' : ''}`;
+            
+            li.innerHTML = `
+                <div class="task-info">
+                    <h4 class="task-title">
+                        ${task.title} 
+                        ${isOverdue ? '<span class="badge bg-urgent">ហួសកំណត់</span>' : ''}
+                    </h4>
+                    <div class="task-date-info">
+                        ⏳ ចាប់ផ្ដើម: ${task.startDate} | 🏁 ផុតកំណត់: ${task.dueDate}
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn-action btn-done" onclick="toggleTask(${task.id})" title="រួចរាល់">✓</button>
+                    <button class="btn-action btn-edit" onclick="editTask(${task.id})" title="កែសម្រួល">✎</button>
+                    <button class="btn-action btn-delete" onclick="deleteTask(${task.id})" title="លុប">✕</button>
+                </div>
+            `;
+            listElement.appendChild(li);
+        });
+
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('total-count').innerText = tasks.length;
+        document.getElementById('done-count').innerText = tasks.filter(t => t.completed).length;
+        document.getElementById('pending-count').innerText = tasks.filter(t => !t.completed).length;
+    }
+
+    // ចាប់ផ្ដើមដំណើរការដំបូង
+    renderTasks();
+</script>
+
+</body>
+</html>
